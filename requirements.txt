@@ -16,9 +16,7 @@ pypdfium2
 pdfplumber
 streamlit
 streamlit-cookies-controller
-torch
 transformers
-sentence-transformers
 faiss-cpu
 google-genai
 google-api-python-client

@@ -2,9 +2,9 @@ import logging
 from contextlib import asynccontextmanager
 from typing import Any
 
+import numpy as np
 from fastapi import FastAPI
 from google import genai
-from sentence_transformers import SentenceTransformer
 
 from app.config import (
     EMBEDDING_MODEL_NAME,
@@ -13,32 +13,66 @@ from app.config import (
 
 logger = logging.getLogger(__name__)
 
+
+class GeminiEmbeddingModel:
+    """Drop-in replacement for SentenceTransformer using Google GenAI API."""
+
+    def __init__(self, client: genai.Client, model_name: str):
+        self.client = client
+        # Fallback to text-embedding-004 if .env still has a HuggingFace model name
+        self.model_name = (
+            "text-embedding-004"
+            if "/" in model_name or "MiniLM" in model_name
+            else model_name
+        )
+
+    def encode(
+        self,
+        sentences: str | list[str],
+        convert_to_numpy: bool = True,
+        normalize_embeddings: bool = False,
+        **kwargs: Any,
+    ) -> np.ndarray:
+        is_single = isinstance(sentences, str)
+        texts = [sentences] if is_single else list(sentences)
+
+        response = self.client.models.embed_content(
+            model=self.model_name,
+            contents=texts,
+        )
+        vectors = np.array(
+            [e.values for e in response.embeddings],
+            dtype="float32",
+        )
+
+        if normalize_embeddings:
+            norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+            vectors = np.divide(vectors, norms, out=vectors, where=norms != 0)
+
+        return vectors[0] if is_single else vectors
+
+
 google_client: genai.Client | None = None
-embedding_model: SentenceTransformer | None = None
+embedding_model: GeminiEmbeddingModel | None = None
 
 documents: dict[str, dict[str, Any]] = {}
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Load expensive resources once when the application starts."""
-
+    """Initialise API clients once when the application starts."""
     global google_client, embedding_model
 
-    logger.info("Loading embedding model...")
-
-    embedding_model = SentenceTransformer(
-        EMBEDDING_MODEL_NAME
-    )
-
-    logger.info("Embedding model ready.")
-
     logger.info("Initialising Google GenAI client...")
-
-    google_client = genai.Client(
-        api_key=GOOGLE_API_KEY
-    )
-
+    google_client = genai.Client(api_key=GOOGLE_API_KEY)
     logger.info("Google GenAI client ready.")
+
+    logger.info("Initialising Gemini embedding wrapper...")
+    embedding_model = GeminiEmbeddingModel(
+        client=google_client,
+        model_name=EMBEDDING_MODEL_NAME,
+    )
+    logger.info("Embedding wrapper ready.")
 
     yield
 
