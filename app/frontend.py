@@ -20,7 +20,7 @@ API_URL = resolve_api_url()
 
 TOKEN_COOKIE_NAME = "doculens_access_token"
 
-REQUEST_TIMEOUT = 10
+REQUEST_TIMEOUT = 60
 AI_REQUEST_TIMEOUT = 120
 UPLOAD_TIMEOUT = 300
 
