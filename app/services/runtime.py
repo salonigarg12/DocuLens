@@ -23,9 +23,9 @@ class GeminiEmbeddingModel:
 
     def __init__(self, client: genai.Client, model_name: str):
         self.client = client
-        # Fallback to text-embedding-004 if .env still has a HuggingFace model name
+        # Fallback to gemini-embedding-2 if .env still has a HuggingFace model name
         self.model_name = (
-            "text-embedding-004"
+            "gemini-embedding-2"
             if "/" in model_name or "MiniLM" in model_name
             else model_name
         )

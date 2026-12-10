@@ -68,7 +68,7 @@ GOOGLE_API_KEY = os.getenv(
 
 GENERATIVE_MODEL_NAME = os.getenv(
     "GENERATIVE_MODEL_NAME",
-    "gemini-2.5-flash",
+    "gemini-3.5-flash",
 )
 
 EMBEDDING_MODEL_NAME = os.getenv(
