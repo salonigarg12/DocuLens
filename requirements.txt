@@ -25,4 +25,4 @@ pwdlib[argon2]
 argon2-cffi
 passlib[bcrypt]
 bcrypt==4.0.1
-psycopg2-binary
+psycopg[binary]
