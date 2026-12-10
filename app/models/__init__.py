@@ -1,14 +1,12 @@
+import importlib
+import pkgutil
+from pathlib import Path
+
 from app.database import Base
 
-from app.models.user import User
-from app.models.chat import Chat
-from app.models.document import Document
-from app.models.message import Message
+_pkg_dir = Path(__file__).resolve().parent
+for _, module_name, _ in pkgutil.iter_modules([str(_pkg_dir)]):
+    if not module_name.startswith("_"):
+        importlib.import_module(f"{__name__}.{module_name}")
 
-__all__ = [
-    "Base",
-    "User",
-    "Chat",
-    "Document",
-    "Message",
-]
+__all__ = ["Base"]
