@@ -27,10 +27,14 @@ INDEXES_DIR.mkdir(parents=True, exist_ok=True)
 # Database
 # -----------------------------------------------------------------------------
 
-DATABASE_URL = (
-    os.getenv("DATABASE_URL")
-    or "mysql+pymysql://root:password@localhost/doculens"
-).strip()
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is not set")
+
+# Render gives postgres://, SQLAlchemy needs postgresql://
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
 # -----------------------------------------------------------------------------
 # JWT authentication
