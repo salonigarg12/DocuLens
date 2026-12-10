@@ -1,6 +1,7 @@
 import logging
 from contextlib import asynccontextmanager
 from typing import Any
+from urllib.parse import urlsplit
 
 import numpy as np
 from fastapi import FastAPI
@@ -8,6 +9,7 @@ from google import genai
 
 import app.models  # noqa: F401 - registers ORM models on Base.metadata
 from app.config import (
+    DATABASE_URL,
     EMBEDDING_MODEL_NAME,
     GOOGLE_API_KEY,
 )
@@ -64,6 +66,15 @@ documents: dict[str, dict[str, Any]] = {}
 async def lifespan(app: FastAPI):
     """Initialise database tables and API clients once when the application starts."""
     global google_client, embedding_model
+
+    parsed = urlsplit(DATABASE_URL)
+    logger.info(
+        "DB target -> scheme=%s host=%s port=%s db=%s",
+        parsed.scheme,
+        parsed.hostname,
+        parsed.port,
+        parsed.path.lstrip("/"),
+    )
 
     logger.info("Initialising database tables...")
     Base.metadata.create_all(bind=engine)
