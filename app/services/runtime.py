@@ -6,10 +6,12 @@ import numpy as np
 from fastapi import FastAPI
 from google import genai
 
+import app.models  # noqa: F401 - registers ORM models on Base.metadata
 from app.config import (
     EMBEDDING_MODEL_NAME,
     GOOGLE_API_KEY,
 )
+from app.database import Base, engine
 
 logger = logging.getLogger(__name__)
 
@@ -60,8 +62,12 @@ documents: dict[str, dict[str, Any]] = {}
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initialise API clients once when the application starts."""
+    """Initialise database tables and API clients once when the application starts."""
     global google_client, embedding_model
+
+    logger.info("Initialising database tables...")
+    Base.metadata.create_all(bind=engine)
+    logger.info("Database tables ready.")
 
     logger.info("Initialising Google GenAI client...")
     google_client = genai.Client(api_key=GOOGLE_API_KEY)
