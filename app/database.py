@@ -13,7 +13,7 @@ connect_args = (
 engine = create_engine(
     DATABASE_URL,
     connect_args=connect_args,
-    echo=True,
+    echo=False,
 )
 
 SessionLocal = sessionmaker(

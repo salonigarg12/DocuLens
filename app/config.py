@@ -27,10 +27,10 @@ INDEXES_DIR.mkdir(parents=True, exist_ok=True)
 # Database
 # -----------------------------------------------------------------------------
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "mysql+pymysql://root:password@localhost/doculens",
-)
+DATABASE_URL = (
+    os.getenv("DATABASE_URL")
+    or "mysql+pymysql://root:password@localhost/doculens"
+).strip()
 
 # -----------------------------------------------------------------------------
 # JWT authentication
